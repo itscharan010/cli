@@ -1,6 +1,25 @@
-fn main() {
-    let pattern = std::env::args().nth(1).expect("no pattern has found");
-    let path = std::env::args().nth(2).expect("no string path found");
+use clap::Parser;
+use std::io::BufRead;
+use std::io::BufReader;
 
-    println!("Pattern: {} and Path: {}", pattern, path);
+#[derive(Parser)]
+struct Cli {
+    // #[arg(short = 'o', long = "output")]
+    pattern: String,
+    path: std::path::PathBuf,
+}
+
+fn main() -> std::io::Result<()> {
+    let args = Cli::parse();
+    let file = std::fs::File::open(&args.path)?;
+    let mut reader = BufReader::new(file);
+
+    for line in reader.lines() {
+        let line = line?;
+        if line.contains(&args.pattern) {
+            println!("{}", line)
+        }
+    }
+
+    Ok(())
 }
